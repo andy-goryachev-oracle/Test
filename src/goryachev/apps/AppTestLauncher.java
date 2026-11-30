@@ -11,7 +11,7 @@ import goryachev.tests.*;
 public class AppTestLauncher {
     public static void main(String[] args) throws Throwable {
         // enableLogging();
-        Application.launch(TextArea_StaleTabPolicy_8395361.class, args);
+        Application.launch(Text_LayoutCache_8398570.class, args);
     }
 
     private static void enableLogging() {
