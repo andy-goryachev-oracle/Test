@@ -7,7 +7,7 @@ Andy Goryachev
 
 ## Summary
 
-Adding a code folding capability to the `CodeArea` incubator.
+Adds code folding support to the incubating `CodeArea` control.
 
 
 
@@ -15,8 +15,9 @@ Adding a code folding capability to the `CodeArea` incubator.
 
 Code folding is a highly requested and popular feature for code editors.
 
-The currently incubating version of the `CodeArea` does not support folding, nor it is easy to implement such a feature
-using current public API (by design, since the feature was being planned in a follow-up to the first release).
+The current incubating version of `CodeArea` does not support folding.  Adding such a feature using public APIs
+would be extremely difficult as it requires changes to many internal classes (somewhat by design,
+as this feature was originally intended as a follow-up).
 
 
 
@@ -24,35 +25,100 @@ using current public API (by design, since the feature was being planned in a fo
 
 Code folding is enabled via the following new APIs:
 
-- `CodeArea.foldingEnabled` styleable property, mapped to `-fx-folding-enabled` CSS token, which enables folding UI
-- `boolean isFoldingSupported()` method in the `CodeTextModel` that tells whether the model supports folding
-- `List<FoldRange> getFoldRanges(int start, int end)` method in the `CodeTextModel` that retrieves the folding ranges
+- the `CodeArea.foldingEnabled` styleable property, mapped to the `-fx-folding-enabled` CSS property, enables the folding UI
+- the `boolean isFoldingSupported()` method in `CodeTextModel` indicates whether the model supports folding
+- the `List<FoldRange> getFoldRanges(int start, int end)` method in `CodeTextModel` retrieves the folding ranges
 
-The `FoldRange` class represents two or more paragraphs that can be collapsed with the following data points:
+The `FoldRange` class represents a range of two or more paragraphs that can be collapsed.  It contains the following
+information:
+
 - start paragraph index
 - end paragraph index
 - a `RichParagraph` to be shown in place of the collapsed paragraphs
 
-The lifecycle of `FoldRange`s returned by the `CodeArea.getFoldRanges()` is intended to be rather short -
-the folds become stale after a paragraph is added or removed within or before the selected range.
-The view (`CodeAreaSkin`) keeps track of the edits and re-queries the folds when required.
+The `FoldRange` instances returned by `CodeArea.getFoldRanges()` are intended to be short-lived.
+They become stale when a paragraph is added or removed within or before the range.
+The view (`CodeAreaSkin`) tracks edits and requests updated fold ranges when necessary.
 
 
 ### Behavior
 
-- an edit inside the collapsed range immediately expands
-- folding range are requested / processed only within the sliding window
-- don't expect too many collapsed regions for performance reasons
+- an edit within the collapsed range immediately expands that range
+- fold ranges are requested and processed only within the sliding window
+- for performance reasons, the implementation assumes that relatively few ranges will be collapsed at once
 
 
 ## Specification
 
+**CodeArea**
+
 ```java
-TBD
+     /**
++     * Determines whether the code folding UI is enabled.
++     *
++     * @return the property that controls whether the code folding UI is enabled
++     * @defaultValue false
++     * @since 29
++     */
++    public final BooleanProperty foldingEnabledProperty() {
++
++    public final boolean isFoldingEnabled() {
++
++    public final void setFoldingEnabled(boolean on) {
 ```
 
-## Alternatives
+**CodeTextModel**
 
-1. Code folding is intended for `CodeArea` since this is the most obvious case.  Should this feature be extended to
-the `RichTextArea` as well?  What would be the use cases?
+```java
++    /**
++     * Determines whether the model supports code folding.
++     * When this method returns {@code true}, the folding regions can be queried
++     * through {@link #getFoldRanges(int, int)}.
++     *
++     * @return whether the model supports code folding
++     * @since 29
++     */
++    public boolean isFoldingSupported() {
++
++    /**
++     * Returns the list of fold ranges between the start and end positions.
++     * The ranges should be considered transient - they stop being valid once a paragraph is added or removed.
++     * The order of ranges in the list is not important.
++     * This method may return null when folding ranges are not available or code folding is not supported.
++     *
++     * @param start the start paragraph index
++     * @param end the end paragraph index
++     * @return the list of ranges, or null
++     * @since 29
++     */
++    public List<FoldRange> getFoldRanges(int start, int end) {
+```
+
+**FoldRange**
+
+```java
+/**
++ * Describes the range of paragraphs in the model which can be collapsed (folded) in the view.
++ *
++ * @param start the start paragraph index
++ * @param end the end paragraph index, inclusive
++ * @since 29
++ */
++public record FoldRange(int start, int end) {
++
++    /**
++     * Returns true if the specified paragraph index is within this range.
++     * @param index the paragraph index
++     * @return true if the index is within this range
++     */
++    public final boolean contains(int index) {
++
++    /**
++     * Determines whether the two ranges intersect.
++     * @param minIndex the smallest index
++     * @param maxIndex the largest index
++     * @return true if the two ranges intersect
++     */
++    public boolean intersects(int minIndex, int maxIndex) {
+```
 
