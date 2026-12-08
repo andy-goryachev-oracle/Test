@@ -43,7 +43,9 @@ The view (`CodeAreaSkin`) tracks edits and requests updated fold ranges when nec
 
 ### Behavior
 
+- nested ranges are allowed
 - an edit within the collapsed range immediately expands that range
+- a selection that intersects the range is cleared, and the caret moves immediately after the range, unless the selection is confined to the first paragraph
 - fold ranges are requested and processed only within the sliding window
 - for performance reasons, the implementation assumes that relatively few ranges will be collapsed at once
 
