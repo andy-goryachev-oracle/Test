@@ -13,6 +13,7 @@ module andy_test {
     requires java.desktop;
     requires javafx.swing;
     requires jfx.incubator.richtext;
+    requires jfx.incubator.input;
     requires javafx.fxml;
     requires java.logging;
 }
