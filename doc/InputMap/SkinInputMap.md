@@ -170,6 +170,88 @@ The steps 1 and 5 are only needed during the incubation period, since the method
 discovered by reflection.
 
 
+#### Example
+
+```java
+/// Custom control: a focusable label which reacts to mouse press and the 'A' key press.
+public class CustomControl extends Label {
+    public static final FunctionTag CLICK_A = new FunctionTag();
+    private final InputMap inputMap = new InputMap(this);
+
+    public CustomControl() {
+        super("press 'A' and mouse click");
+        setFocusTraversable(true);
+    }
+
+    public final InputMap getInputMap() {
+        return inputMap;
+    }
+
+    @Override
+    protected Skin<?> createDefaultSkin() {
+        return new CustomSkin(this);
+    }
+}
+
+/// Custom skin: gets its skin input map from its behavior.
+public class CustomSkin extends LabelSkin {
+    private final CustomBehavior behavior;
+
+    public CustomSkin(CustomControl c) {
+        super(c);
+        behavior = new CustomBehavior(c);
+    }
+
+    public SkinInputMap getSkinInputMap() {
+        return behavior.getSkinInputMap();
+    }
+}
+
+/// Defines the internal state, the skin input map, and implements the custom behavior.
+public class CustomBehavior extends BehaviorBase<CustomControl> {
+
+    // internal state
+    private boolean pressed;
+
+    public CustomBehavior(CustomControl c) {
+        super(c);
+    }
+
+    @Override
+    protected void populateSkinInputMap() {
+        addHandler(MouseEvent.MOUSE_PRESSED, this::onMousePressed);
+        addHandler(MouseEvent.MOUSE_RELEASED, this::onMouseReleased);
+        register(CustomControl.CLICK_A, KeyBinding.of(KeyCode.A), this::clickA);
+    }
+
+    private void onMousePressed(MouseEvent ev) {
+        // updates the internal state
+        pressed = true;
+    }
+
+    private void onMouseReleased(MouseEvent ev) {
+        // updates the internal state
+        pressed = false;
+    }
+
+    private void clickA() {
+        // invokes the action which depends on the platform and the internal state
+        if (isMac()) {
+            IO.println("mac: clickA pressed=" + pressed);
+        } else {
+            IO.println("non-mac: clickA pressed=" + pressed);
+        }
+    }
+}
+
+```
+
+### Alternatives
+
+The functionality of `BehaviorBase` can be rolled into `SkinInputMap`, so any skin (custom and standard alike)
+can simply implement the required behavior (state and methods) as part of its `SkinInputMap`.
+
+
 ### Future API Changes
 
 The next, and final, step is to make the `InputMap` a property of the `Control`, and add a public `Skin.getSkinInputMap()`

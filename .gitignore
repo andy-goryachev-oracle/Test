@@ -2,6 +2,7 @@
 /build/
 .DS_Store
 /testbin/
+/work/
 /*.jar
 /hs_err*.log
 *.class
