@@ -1,10 +1,5 @@
 # CodeArea - Folding
 
-Andy Goryachev
-
-<andy.goryachev@oracle.com>
-
-
 ## Summary
 
 Adds code folding support to the incubating `CodeArea` control.
@@ -26,7 +21,6 @@ as this feature was originally intended as a follow-up).
 Code folding is enabled via the following new APIs:
 
 - the `CodeArea.foldingEnabled` styleable property, mapped to the `-fx-folding-enabled` CSS property, enables the folding UI
-- the `boolean isFoldingSupported()` method in `CodeTextModel` indicates whether the model supports folding
 - the `List<FoldRange> getFoldRanges(int start, int end)` method in `CodeTextModel` retrieves the folding ranges
 
 The `FoldRange` class represents a range of two or more paragraphs that can be collapsed.  It contains the following
@@ -57,6 +51,7 @@ The view (`CodeAreaSkin`) tracks edits and requests updated fold ranges when nec
 ```java
      /**
 +     * Determines whether the code folding UI is enabled.
++     * Disabling previously enabled folding results in removing the UI and clearing any collapsed ranges.
 +     *
 +     * @return the property that controls whether the code folding UI is enabled
 +     * @defaultValue false
@@ -73,17 +68,9 @@ The view (`CodeAreaSkin`) tracks edits and requests updated fold ranges when nec
 
 ```java
 +    /**
-+     * Determines whether the model supports code folding.
-+     * When this method returns {@code true}, the folding regions can be queried
-+     * through {@link #getFoldRanges(int, int)}.
-+     *
-+     * @return whether the model supports code folding
-+     * @since 29
-+     */
-+    public boolean isFoldingSupported() {
-+
-+    /**
-+     * Returns the list of fold ranges between the start and end positions.
++     * Returns the list of fold ranges starting within the specified range.
++     * Nested ranges are allowed, but must have distinct {@code start} indexes.
++     * A {@code null} return value indicates that the model does not support folding.
 +     * The ranges should be considered transient - they stop being valid once a paragraph is added or removed.
 +     * The order of ranges in the list is not important.
 +     * This method may return null when folding ranges are not available or code folding is not supported.
