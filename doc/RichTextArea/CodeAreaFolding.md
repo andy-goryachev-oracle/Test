@@ -28,7 +28,7 @@ information:
 
 - start paragraph index
 - end paragraph index
-- a `RichParagraph` to be shown in place of the collapsed paragraphs
+- a string decoration to be displayed to indicate the collapsed paragraph
 
 The `FoldRange` instances returned by `CodeArea.getFoldRanges()` are intended to be short-lived.
 They become stale when a paragraph is added or removed within or before the range.
@@ -91,9 +91,20 @@ The view (`CodeAreaSkin`) tracks edits and requests updated fold ranges when nec
 + *
 + * @param start the start paragraph index
 + * @param end the end paragraph index, inclusive
++ * @param symbol the symbol to be displayed when the range is collapsed (can be null)
 + * @since 29
 + */
-+public record FoldRange(int start, int end) {
++public record FoldRange(int start, int end, String symbol) {
++
++    /**
++     * Constructs the fold range with the default symbol {@code }.
++     *
++     * @param start the start paragraph index
++     * @param end the end paragraph index, inclusive
++     */
++    public static FoldRange of(int start, int end) {
++        return new FoldRange(start, end, Params.FOLD_SYMBOL);
++    }
 +
 +    /**
 +     * Returns true if the specified paragraph index is within this range.
