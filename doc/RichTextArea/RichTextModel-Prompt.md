@@ -54,9 +54,9 @@ of lambda expression.  The value obtained by this method will be interpreted usi
 ## Specification
 
 ```java
-    /*
+    /**
      * The prompt to display in the {@code RichTextArea}.  The prompt becomes visible when the model is
-     * either {@code null} or contains no text.
+     * either {@code null} or contains no text segments or embedded {@code Node}s.
      * <p>
      * For maximum flexibility, this property accepts an {@code Object} which can be either
      * <ul>
@@ -74,7 +74,7 @@ of lambda expression.  The value obtained by this method will be interpreted usi
      * @return the property
      * @since 28
      */
-    public final ObjectProperty promptProperty() {
+    public final ObjectProperty<Object> promptProperty() {
 
     public final Object getPrompt() {
 
@@ -83,12 +83,14 @@ of lambda expression.  The value obtained by this method will be interpreted usi
     /**
      * Sets the value of the property {@link #prompt}.  The provided {@code Supplier} might be
      * invoked zero or more times.  Any previously supplied {@code Node} will get discarded.
+     * The skin may set the following properties of the supplied {@code Node}:
+     * {@link Node#getStyleClass()}, {@link Node#visibleProperty()}, and {@link Node#managedProperty()}.
      * Supplied {@code null} value removes the prompt.
      *
      * @param sup the prompt Node supplier
      * @since 28
      */
-    public final void setPrompt(Supplier<Object> sup) {
+    public final void setPrompt(Supplier<? extends Node> sup)
 ```
 
 ## Other Changes
