@@ -110,6 +110,7 @@ Clarified null policy in `RichParagraph.of(Supplier)` method.
 -     * @param paragraphGenerator the content generator
 +     * @param paragraphGenerator the content generator, cannot be null
       * @return the RichParagraph instance
+      * @throws NullPointerException if the paragraphGenerator is null
       */
      public static RichParagraph of(Supplier<Region> paragraphGenerator)
 ```
