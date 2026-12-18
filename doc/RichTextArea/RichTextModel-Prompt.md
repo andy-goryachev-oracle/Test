@@ -2,11 +2,10 @@
 
 ## Summary
 
-Adds the `prompt` property to the `RichTextArea` to support showing a simple text prompt or complex graphic
-when the model is `null` or empty.
+Adds the `ObjectProperty<Node> promptProperty` to `RichTextArea` which enables showing a simple text prompt
+or complex graphic when the model is `null` or empty.
 
-When the prompt is shown, it communicates its textual representation via the `AccessibleAttribute.TEXT` attribute,
-or, in case of a `Node`, by delegating to that Node's `queryAccessibleAttribute()` method.
+When the prompt is shown, it communicates its textual representation via its `AccessibleAttribute.TEXT` attribute.
 
 
 
@@ -22,32 +21,26 @@ but also complex graphic, such as icon + text, or even an interactive controls s
 
 ## Solution
 
-The solution is to add a `prompt` property of type `Object`, which can be either:
+The solution is to add a `ObjectProperty<Node> promptProperty` which supplies the `Node` to be shown
+when the control is empty.
 
-- a `String`
-- a `Node`
-- a `Supplier<? extends Node>`
-- a `null`
+The control is considered empty when:
 
-A `String` value set results in the text being shown inside a semi-transparent Label when the prompt is shown.
+- the model is `null`
+- the model contains zero paragraphs
+- the model contains exactly one paragraph with no text or embedded `Node`s.
 
-A `Node` value will be shown directly.
-
-A `null` value disables the prompt.
-
-To add more flexibility, `setPrompt(Supplier<Object>)` method enables the lazy initialization of the prompt or the use
-of lambda expression.  The value obtained by this method will be interpreted using the same rules as listed above
-(including `null`).
+Additionally, the `setPromptText(String)` convenience method is provided to simplify setting the text-only prompt.
 
 
 ### Example
 
 ```java
-        setPrompt("empty");
-        setPrompt(() -> new Button("click me"));
+        setPrompt(new Button("click me"));
+        setPromptText("empty");
+
         setPrompt(null);
-        setPrompt((String)null);
-        setPrompt((Supplier)null);
+        setPromptText(null);
 ```
 
 
@@ -55,42 +48,39 @@ of lambda expression.  The value obtained by this method will be interpreted usi
 
 ```java
     /**
-     * The prompt to display in the {@code RichTextArea}.  The prompt becomes visible when the model is
-     * either {@code null} or contains no text segments or embedded {@code Node}s.
-     * <p>
-     * For maximum flexibility, this property accepts an {@code Object} which can be either
-     * <ul>
-     *   <li>a {@code String}
-     *   <li>a {@code Node}
-     *   <li>a {@code Supplier<? extends Node>}
-     * </ul>
-     * A {@code null} value set or supplied removes the prompt.
-     * <p>
-     * If the property is set to a {@code Node} value, or a {@code Supplier} that supplies a {@code Node},
-     * that node will be used.  A {@code String} value will be used directly, all other types will be
-     * ignored and treated as equivalent to a {@code null} prompt.
+     * The prompt node to display in the {@code RichTextArea}.  The prompt becomes visible when the model is
+     * either {@code null} or contains no paragraphs, or contains a single paragraph with no text
+     * and no embedded {@code Node}s.
      *
      * @defaultValue {@code null}
      * @return the property
      * @since 28
      */
-    public final ObjectProperty<Object> promptProperty() {
+    public final ObjectProperty<Node> promptProperty() {
 
-    public final Object getPrompt() {
+    public final Node getPrompt() {
 
-    public final void setPrompt(Object x) {
+    public final void setPrompt(Node n) {
     
     /**
-     * Sets the value of the property {@link #prompt}.  The provided {@code Supplier} might be
-     * invoked zero or more times.  Any previously supplied {@code Node} will get discarded.
-     * The skin may set the following properties of the supplied {@code Node}:
-     * {@link Node#getStyleClass()}, {@link Node#visibleProperty()}, and {@link Node#managedProperty()}.
-     * Supplied {@code null} value removes the prompt.
+     * This convenience method sets the {@link #promptProperty} to a {@link Label} initialized with
+     * the given text.
+     * Setting {@code null} text is equivalent to setting the property value to {@code null}.
      *
-     * @param sup the prompt Node supplier
+     * @param text the prompt text
      * @since 28
      */
-    public final void setPrompt(Supplier<? extends Node> sup)
+    public final void setPromptText(String text)
+```
+
+cssref.html
+```css
++++ b/modules/javafx.graphics/src/main/docs/javafx/scene/doc-files/cssref.html
+@@ -6790,6 +6790,7 @@
+             <ul>
+               <li>content &mdash; Pane</li>
+               <ul>
++                <li>prompt &mdash; BorderPane</li>
 ```
 
 ## Other Changes
@@ -99,3 +89,27 @@ of lambda expression.  The value obtained by this method will be interpreted usi
 
 The value returned by the `queryAccessibleAttribute(AccessibleAttribute.TEXT)` with no prompt and no text in the document
 is changed from `"\n"` to `null`.
+
+
+### RichParagraph
+
+Clarified null policy in `RichParagraph.of(Supplier)` method.
+
+```java
+     /**
+      * Creates a paragraph consisting of a single Rectangle.
+      * The paragraph will typically assume its Rectangle preferred size, or,
+      * when the text wrap mode is on, might get resized to fit the available width.
+      * <p>
+      * The supplied generator must not cache or keep reference to the created Node,
+      * but the created Node can keep a reference to the model or a property therein.
+      * <p>
+      * For example, a bidirectional binding between an inline control and some property in the model
+      * would synchronize the model with all the views that use it.
+      *
+-     * @param paragraphGenerator the content generator
++     * @param paragraphGenerator the content generator, cannot be null
+      * @return the RichParagraph instance
+      */
+     public static RichParagraph of(Supplier<Region> paragraphGenerator)
+```
